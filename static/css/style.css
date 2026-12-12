@@ -281,6 +281,12 @@ body.is-hero-page .site-header:not(.is-scrolled) .lang-link:hover {
   flex-shrink: 0;
 }
 
+.brand-mark img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;
