@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.py[cod]
+.env
+.secret_key
+instance/
+*.db
+*.sqlite3
+static/img/cars/uploads/*
+!static/img/cars/uploads/.gitkeep
+.DS_Store
+Thumbs.db
