@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var s = localStorage.getItem("color-scheme");
+      if (s === "light" || s === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch (e) {}
+  </script>
+  <title>المبيعات والدفعات — معرض شقراء للسيارات</title>
+  <link rel="icon" type="image/svg+xml" href="/Car_Dealership/static/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/Car_Dealership/static/css/style.css?v=6">
+</head>
+<body class="">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-lockup" href="/Car_Dealership/">
+        <span class="brand-mark">
+          <img src="/Car_Dealership/static/img/favicon.svg" alt="" width="36" height="36">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">معرض شقراء للسيارات</span>
+          <span class="brand-sub">صالة العرض · شقراء</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link " href="/Car_Dealership/">صالة العرض</a>
+        <a class="nav-link " href="/Car_Dealership/inventory/">المخزون</a>
+        <a class="nav-link is-active" href="/Car_Dealership/sales/">المبيعات والدفعات</a>
+        <a class="nav-link " href="/Car_Dealership/people/">العملاء والفريق</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="المظهر">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <a class="lang-link" href="/Car_Dealership/en/sales/">English</a>
+
+        
+        <button type="button" class="btn btn-primary btn-sm header-cta-desktop" data-open-modal="sellModal">
+          تسجيل بيع
+        </button>
+        
+
+        <button type="button" class="icon-btn mobile-menu-btn" data-open-modal="navDrawer" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    
+  <section class="page-head">
+    <div class="container page-head-row">
+      <div>
+        <h1>سجل المبيعات ومتابعة الدفعات</h1>
+        <p class="section-sub">متابعة عقود البيع والدفعات المستلمة والمبالغ المتبقية لكل عملية.</p>
+      </div>
+      
+      <button type="button" class="btn btn-primary" data-open-modal="sellModal">تسجيل بيع</button>
+      
+    </div>
+  </section>
+
+  <section class="section section-tight">
+    <div class="container">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">سيارات متاحة</div>
+          <div class="kpi-value num">8</div>
+          <div class="kpi-meta num">3 سيارات مباعة</div>
+        </div>
+        <div class="kpi-card is-accent">
+          <div class="kpi-label">إجمالي المبيعات</div>
+          <div class="kpi-value num">373,000</div>
+          <div class="kpi-meta">ريال</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">الدفعات المحصّلة</div>
+          <div class="kpi-value num">334,000</div>
+          <div class="kpi-meta">ريال</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">المتبقي للتحصيل</div>
+          <div class="kpi-value num">39,000</div>
+          <div class="kpi-meta">ريال</div>
+        </div>
+      </div>
+
+      <!-- Sales Ledger Table -->
+      <div class="panel" style="margin-block-end: 28px;">
+        <div class="panel-head">
+          <div>
+            <h2>المبيعات والدفعات</h2>
+          </div>
+        </div>
+
+        
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="المبيعات والدفعات">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>عقد</th>
+                <th>السيارة</th>
+                <th>العميل</th>
+                <th>الموظف</th>
+                <th>التاريخ</th>
+                <th class="num">قيمة البيع</th>
+                <th class="num">المدفوع</th>
+                <th class="num">المتبقي</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th class="num">#3</th>
+                <td data-label="السيارة">
+                  <strong><bdi>Nissan Altima</bdi></strong>
+                  <span class="cell-sub num">2024</span>
+                </td>
+                <td data-label="العميل">
+                  <span>مها الشهري</span>
+                  <span class="cell-sub num"><bdi>0561928475</bdi></span>
+                </td>
+                <td data-label="الموظف">محمد اليوسف</td>
+                <td data-label="التاريخ" class="num"><bdi>2026-12-12</bdi></td>
+                <td data-label="قيمة البيع" class="num">109,000 ريال</td>
+                <td data-label="المدفوع" class="num">109,000 ريال</td>
+                <td data-label="المتبقي" class="num">
+                  
+                  <span class="status-cell is-ok">مسدّد بالكامل</span>
+                  
+                </td>
+                <td data-label="إجراءات">
+                  <div class="cell-actions">
+                    
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      data-open-modal="voidModal"
+                      data-sale-id="3"
+                      data-sale-summary="#3 — Nissan Altima (2024)"
+                    >إلغاء البيع</button>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr>
+                <th class="num">#2</th>
+                <td data-label="السيارة">
+                  <strong><bdi>Hyundai Palisade</bdi></strong>
+                  <span class="cell-sub num">2024</span>
+                </td>
+                <td data-label="العميل">
+                  <span>ناصر العتيبي</span>
+                  <span class="cell-sub num"><bdi>0553482190</bdi></span>
+                </td>
+                <td data-label="الموظف">فارس الزهراني</td>
+                <td data-label="التاريخ" class="num"><bdi>2026-12-12</bdi></td>
+                <td data-label="قيمة البيع" class="num">179,000 ريال</td>
+                <td data-label="المدفوع" class="num">140,000 ريال</td>
+                <td data-label="المتبقي" class="num">
+                  
+                  <span class="status-cell is-warn">39,000 ريال</span>
+                  
+                </td>
+                <td data-label="إجراءات">
+                  <div class="cell-actions">
+                    
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      data-open-modal="paymentModal"
+                      data-sale-id="2"
+                      data-sale-balance="39000.0"
+                    >إضافة دفعة</button>
+                    
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      data-open-modal="voidModal"
+                      data-sale-id="2"
+                      data-sale-summary="#2 — Hyundai Palisade (2024)"
+                    >إلغاء البيع</button>
+                  </div>
+                </td>
+              </tr>
+              
+              <tr>
+                <th class="num">#1</th>
+                <td data-label="السيارة">
+                  <strong><bdi>Hyundai Sonata</bdi></strong>
+                  <span class="cell-sub num">2023</span>
+                </td>
+                <td data-label="العميل">
+                  <span>عبدالله الحربي</span>
+                  <span class="cell-sub num"><bdi>0501111111</bdi></span>
+                </td>
+                <td data-label="الموظف">أحمد المطيري</td>
+                <td data-label="التاريخ" class="num"><bdi>2026-12-12</bdi></td>
+                <td data-label="قيمة البيع" class="num">85,000 ريال</td>
+                <td data-label="المدفوع" class="num">85,000 ريال</td>
+                <td data-label="المتبقي" class="num">
+                  
+                  <span class="status-cell is-ok">مسدّد بالكامل</span>
+                  
+                </td>
+                <td data-label="إجراءات">
+                  <div class="cell-actions">
+                    
+                    <button
+                      type="button"
+                      class="btn btn-danger btn-sm"
+                      data-open-modal="voidModal"
+                      data-sale-id="1"
+                      data-sale-summary="#1 — Hyundai Sonata (2023)"
+                    >إلغاء البيع</button>
+                  </div>
+                </td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+      </div>
+
+      <!-- Payments Receipts Table -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>إيصالات الدفعات</h2>
+            <p>سجل كامل بالدفعات والإيصالات المستلمة من العملاء.</p>
+          </div>
+        </div>
+
+        
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="إيصالات الدفعات">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>إيصال</th>
+                <th>عقد</th>
+                <th>السيارة</th>
+                <th>العميل</th>
+                <th>طريقة الدفع</th>
+                <th>التاريخ</th>
+                <th class="num">المبلغ</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th class="num">PAY-004</th>
+                <td data-label="عقد" class="num">#2</td>
+                <td data-label="السيارة"><bdi>Hyundai Palisade 2024</bdi></td>
+                <td data-label="العميل">ناصر العتيبي</td>
+                <td data-label="طريقة الدفع">بطاقة</td>
+                <td data-label="التاريخ" class="num"><bdi>2026-12-12</bdi></td>
+                <td data-label="المبلغ" class="num"><strong>40,000 ريال</strong></td>
+              </tr>
+              
+              <tr>
+                <th class="num">PAY-003</th>
+                <td data-label="عقد" class="num">#3</td>
+                <td data-label="السيارة"><bdi>Nissan Altima 2024</bdi></td>
+                <td data-label="العميل">مها الشهري</td>
+                <td data-label="طريقة الدفع">تمويل</td>
+                <td data-label="التاريخ" class="num"><bdi>2026-12-12</bdi></td>
+                <td data-label="المبلغ" class="num"><strong>109,000 ريال</strong></td>
+              </tr>
+              
+              <tr>
+                <th class="num">PAY-002</th>
+                <td data-label="عقد" class="num">#2</td>
+                <td data-label="السيارة"><bdi>Hyundai Palisade 2024</bdi></td>
+                <td data-label="العميل">ناصر العتيبي</td>
+                <td data-label="طريقة الدفع">تحويل بنكي</td>
+                <td data-label="التاريخ" class="num"><bdi>2026-12-12</bdi></td>
+                <td data-label="المبلغ" class="num"><strong>100,000 ريال</strong></td>
+              </tr>
+              
+              <tr>
+                <th class="num">PAY-001</th>
+                <td data-label="عقد" class="num">#1</td>
+                <td data-label="السيارة"><bdi>Hyundai Sonata 2023</bdi></td>
+                <td data-label="العميل">عبدالله الحربي</td>
+                <td data-label="طريقة الدفع">نقدي</td>
+                <td data-label="التاريخ" class="num"><bdi>2026-12-12</bdi></td>
+                <td data-label="المبلغ" class="num"><strong>85,000 ريال</strong></td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>معرض شقراء للسيارات</strong>
+      </div>
+      <div class="footer-meta">
+        <span>شقراء، المملكة العربية السعودية</span>
+        <span>السبت – الخميس · 9:00 ص – 9:00 م</span>
+      </div>
+    </div>
+  </footer>
+
+  
+    
+  
+
+  <!-- Mobile Navigation Drawer -->
+  <dialog id="navDrawer" class="modal nav-drawer" closedby="any" aria-label="Navigation">
+    <div class="modal-head">
+      <h2>معرض شقراء للسيارات</h2>
+      <button type="button" class="icon-btn" data-close-modal aria-label="إلغاء">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <nav class="drawer-links">
+      <a class="" href="/Car_Dealership/">صالة العرض</a>
+      <a class="" href="/Car_Dealership/inventory/">المخزون</a>
+      <a class="is-active" href="/Car_Dealership/sales/">المبيعات والدفعات</a>
+      <a class="" href="/Car_Dealership/people/">العملاء والفريق</a>
+    </nav>
+    
+    <div class="modal-body">
+      <button type="button" class="btn btn-primary" data-close-modal data-open-modal="sellModal">تسجيل بيع</button>
+    </div>
+    
+  </dialog>
+
+  <!-- Record Sale Modal -->
+  
+  <dialog id="sellModal" class="modal" closedby="any" aria-labelledby="sellModalTitle">
+    <form method="post" action="/actions/sell">
+      <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+      <div class="modal-head">
+        <div>
+          <h2 id="sellModalTitle">تسجيل عملية بيع سيارة</h2>
+          <p>أدخل بيانات العميل ومستشار المبيعات والدفعة الأولى لإتمام العقد.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="إلغاء">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="sell_car_id">السيارة المتاحة</label>
+          <select id="sell_car_id" name="car_id" class="select" required>
+            
+            <option value="11" data-price="132000.0">
+              Honda Accord (2023) — 132,000 ريال
+            </option>
+            
+            <option value="4" data-price="345000.0">
+              Toyota Land Cruiser (2025) — 345,000 ريال
+            </option>
+            
+            <option value="5" data-price="224000.0">
+              Lexus ES 350 (2025) — 224,000 ريال
+            </option>
+            
+            <option value="7" data-price="368000.0">
+              GMC Yukon Denali (2025) — 368,000 ريال
+            </option>
+            
+            <option value="10" data-price="515000.0">
+              Lexus LX 600 (2025) — 515,000 ريال
+            </option>
+            
+            <option value="1" data-price="98000.0">
+              Toyota Camry (2024) — 98,000 ريال
+            </option>
+            
+            <option value="3" data-price="320000.0">
+              Nissan Patrol (2024) — 320,000 ريال
+            </option>
+            
+            <option value="6" data-price="238000.0">
+              Ford Bronco (2024) — 238,000 ريال
+            </option>
+            
+          </select>
+        </div>
+        <div class="modal-grid-2">
+          <div class="field">
+            <label for="sell_customer_id">العميل</label>
+            <select id="sell_customer_id" name="customer_id" class="select" required>
+              
+              <option value="1">عبدالله الحربي (<bdi>0501111111</bdi>)</option>
+              
+              <option value="2">خالد القحطاني (<bdi>0502222222</bdi>)</option>
+              
+              <option value="3">ناصر العتيبي (<bdi>0553482190</bdi>)</option>
+              
+              <option value="4">تركي الدوسري (<bdi>0548291034</bdi>)</option>
+              
+              <option value="5">مها الشهري (<bdi>0561928475</bdi>)</option>
+              
+              <option value="6">سعود المطيري (<bdi>0537741209</bdi>)</option>
+              
+            </select>
+          </div>
+          <div class="field">
+            <label for="sell_emp_id">مستشار المبيعات</label>
+            <select id="sell_emp_id" name="emp_id" class="select" required>
+              
+              <option value="2">فيصل السبيعي · مدير معرض</option>
+              
+              <option value="1">أحمد المطيري · مستشار مبيعات</option>
+              
+              <option value="3">فارس الزهراني · مستشار مبيعات</option>
+              
+              <option value="4">محمد اليوسف · مستشار مبيعات</option>
+              
+            </select>
+          </div>
+        </div>
+        <div class="modal-grid-2">
+          <div class="field">
+            <label for="sell_amount">الدفعة الأولى (ريال)</label>
+            <input id="sell_amount" name="amount" type="number" min="1000" step="500" class="input input-ltr num" value="132000" required>
+          </div>
+          <div class="field">
+            <label for="sell_method">طريقة الدفع</label>
+            <select id="sell_method" name="method" class="select" required>
+              <option value="Cash">نقدي</option>
+              <option value="Bank Transfer">تحويل بنكي</option>
+              <option value="Financing">تمويل</option>
+              <option value="Card">بطاقة</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal>إلغاء</button>
+        <button type="submit" class="btn btn-primary">اعتماد البيع</button>
+      </div>
+    </form>
+  </dialog>
+  
+
+  
+  <!-- Add Installment Payment Modal -->
+  <dialog id="paymentModal" class="modal" closedby="any" aria-labelledby="paymentModalTitle">
+    <form method="post" action="/actions/payments/add">
+      <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+      <input type="hidden" name="sale_id" value="">
+      <div class="modal-head">
+        <div>
+          <h2 id="paymentModalTitle">تسجيل دفعة جديدة <span class="num" data-payment-sale-label></span></h2>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="إلغاء">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid-2">
+          <div class="field">
+            <label for="pay_amount">المبلغ (ريال)</label>
+            <input id="pay_amount" name="amount" type="number" min="500" step="500" class="input input-ltr num" required>
+          </div>
+          <div class="field">
+            <label for="pay_method">طريقة الدفع</label>
+            <select id="pay_method" name="method" class="select" required>
+              <option value="Bank Transfer">تحويل بنكي</option>
+              <option value="Cash">نقدي</option>
+              <option value="Card">بطاقة</option>
+              <option value="Financing">تمويل</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal>إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ الدفعة</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Cancel Sale Confirmation Modal -->
+  <dialog id="voidModal" class="modal" closedby="any" aria-labelledby="voidModalTitle">
+    <form method="post" action="">
+      <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+      <div class="modal-head">
+        <h2 id="voidModalTitle">إلغاء عقد البيع</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="إلغاء">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-weight:600;" data-void-sale-label></p>
+        <p style="margin:0; color:var(--ink-secondary);">سيؤدي إلغاء العقد إلى حذف الدفعات المرتبطة به وإعادة السيارة إلى قائمة السيارات المتاحة في المعرض.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal>إلغاء</button>
+        <button type="submit" class="btn btn-danger">تأكيد الإلغاء</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <script src="/Car_Dealership/static/js/app.js?v=3" defer></script>
+<script>window.__DEALERSHIP_BASE__="/Car_Dealership";window.__DEALERSHIP_SEED__={"brands": [{"brand_id": 1, "name": "Toyota"}, {"brand_id": 2, "name": "Hyundai"}, {"brand_id": 3, "name": "Nissan"}, {"brand_id": 4, "name": "Lexus"}, {"brand_id": 5, "name": "Ford"}, {"brand_id": 6, "name": "GMC"}, {"brand_id": 7, "name": "Honda"}], "cars": [{"car_id": 11, "brand_id": 7, "model": "Accord", "year": 2023, "price": 132000.0, "status": "Available", "image_file": "honda-accord.jpg", "body_type": "Sedan", "exterior_color": "Platinum White", "engine_spec": "1.5L Turbo · 192 hp", "mileage_km": 0}, {"car_id": 4, "brand_id": 1, "model": "Land Cruiser", "year": 2025, "price": 345000.0, "status": "Available", "image_file": "toyota-landcruiser.jpg", "body_type": "SUV", "exterior_color": "Precious White", "engine_spec": "3.5L Twin-Turbo V6", "mileage_km": 0}, {"car_id": 5, "brand_id": 4, "model": "ES 350", "year": 2025, "price": 224000.0, "status": "Available", "image_file": "lexus-es350.jpg", "body_type": "Luxury", "exterior_color": "Sonic Titanium", "engine_spec": "3.5L V6 · 302 hp", "mileage_km": 0}, {"car_id": 7, "brand_id": 6, "model": "Yukon Denali", "year": 2025, "price": 368000.0, "status": "Available", "image_file": "gmc-yukon.jpg", "body_type": "SUV", "exterior_color": "Onyx Black", "engine_spec": "6.2L V8 · 420 hp", "mileage_km": 0}, {"car_id": 10, "brand_id": 4, "model": "LX 600", "year": 2025, "price": 515000.0, "status": "Available", "image_file": "lexus-lx600.jpg", "body_type": "Luxury", "exterior_color": "Manganese Luster", "engine_spec": "3.5L Twin-Turbo V6", "mileage_km": 0}, {"car_id": 1, "brand_id": 1, "model": "Camry", "year": 2024, "price": 98000.0, "status": "Available", "image_file": "toyota-camry.jpg", "body_type": "Sedan", "exterior_color": "Celestial Silver", "engine_spec": "2.5L Hybrid · 225 hp", "mileage_km": 0}, {"car_id": 3, "brand_id": 3, "model": "Patrol", "year": 2024, "price": 320000.0, "status": "Available", "image_file": "nissan-patrol.jpg", "body_type": "SUV", "exterior_color": "Pearl White", "engine_spec": "5.6L V8 · 400 hp", "mileage_km": 0}, {"car_id": 6, "brand_id": 5, "model": "Bronco", "year": 2024, "price": 238000.0, "status": "Available", "image_file": "ford-bronco.jpg", "body_type": "Off-Road", "exterior_color": "Cactus Gray", "engine_spec": "2.7L EcoBoost V6", "mileage_km": 1850}, {"car_id": 8, "brand_id": 2, "model": "Palisade", "year": 2024, "price": 179000.0, "status": "Sold", "image_file": "hyundai-palisade.jpg", "body_type": "SUV", "exterior_color": "Abyss Black", "engine_spec": "3.8L V6 · 291 hp", "mileage_km": 2100}, {"car_id": 9, "brand_id": 3, "model": "Altima", "year": 2024, "price": 109000.0, "status": "Sold", "image_file": "nissan-altima.jpg", "body_type": "Sedan", "exterior_color": "Gun Metallic", "engine_spec": "2.5L DOHC · 188 hp", "mileage_km": 0}, {"car_id": 2, "brand_id": 2, "model": "Sonata", "year": 2023, "price": 85000.0, "status": "Sold", "image_file": "hyundai-sonata.jpg", "body_type": "Sedan", "exterior_color": "Hampton Gray", "engine_spec": "2.5L GDI · 191 hp", "mileage_km": 4200}], "customers": [{"customer_id": 1, "name": "Abdullah Alharbi", "phone": "0501111111", "email": "abdullah@example.com"}, {"customer_id": 2, "name": "Khalid Alqahtani", "phone": "0502222222", "email": "khalid@example.com"}, {"customer_id": 3, "name": "Nasser Alotaibi", "phone": "0553482190", "email": "nasser.otaibi@example.com"}, {"customer_id": 4, "name": "Turki Aldossary", "phone": "0548291034", "email": "turki.dossary@example.com"}, {"customer_id": 5, "name": "Maha Alshehri", "phone": "0561928475", "email": "maha.shehri@example.com"}, {"customer_id": 6, "name": "Saud Almutairi", "phone": "0537741209", "email": "saud.m@example.com"}], "employees": [{"emp_id": 2, "name": "Faisal Alsubaie", "role": "Manager", "salary": 12000.0}, {"emp_id": 1, "name": "Ahmed Almutairi", "role": "Salesperson", "salary": 7000.0}, {"emp_id": 3, "name": "Fares Alzahrani", "role": "Salesperson", "salary": 7800.0}, {"emp_id": 4, "name": "Mohammed Alyousef", "role": "Salesperson", "salary": 7500.0}], "sales": [{"sale_id": 3, "car_id": 9, "customer_id": 5, "emp_id": 4, "sale_date": "2026-12-12", "total": 109000.0}, {"sale_id": 2, "car_id": 8, "customer_id": 3, "emp_id": 3, "sale_date": "2026-12-12", "total": 179000.0}, {"sale_id": 1, "car_id": 2, "customer_id": 1, "emp_id": 1, "sale_date": "2026-12-12", "total": 85000.0}], "payments": [{"payment_id": 4, "sale_id": 2, "amount": 40000.0, "pay_date": "2026-12-12", "method": "Card"}, {"payment_id": 3, "sale_id": 3, "amount": 109000.0, "pay_date": "2026-12-12", "method": "Financing"}, {"payment_id": 2, "sale_id": 2, "amount": 100000.0, "pay_date": "2026-12-12", "method": "Bank Transfer"}, {"payment_id": 1, "sale_id": 1, "amount": 85000.0, "pay_date": "2026-12-12", "method": "Cash"}]};</script>
+<script src="/Car_Dealership/static/js/car-demo-engine.js" defer></script>
+</body>
+</html>

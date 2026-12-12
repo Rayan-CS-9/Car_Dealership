@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var s = localStorage.getItem("color-scheme");
+      if (s === "light" || s === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch (e) {}
+  </script>
+  <title>Inventory — Al-Shaqra Motors</title>
+  <link rel="icon" type="image/svg+xml" href="/Car_Dealership/static/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/Car_Dealership/static/css/style.css?v=6">
+</head>
+<body class="">
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-lockup" href="/Car_Dealership/en/">
+        <span class="brand-mark">
+          <img src="/Car_Dealership/static/img/favicon.svg" alt="" width="36" height="36">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Al-Shaqra Motors</span>
+          <span class="brand-sub">Shaqra Showroom</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link " href="/Car_Dealership/en/">Showroom</a>
+        <a class="nav-link is-active" href="/Car_Dealership/en/inventory/">Inventory</a>
+        <a class="nav-link " href="/Car_Dealership/en/sales/">Sales &amp; Payments</a>
+        <a class="nav-link " href="/Car_Dealership/en/people/">Customers &amp; Team</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Theme">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <a class="lang-link" href="/Car_Dealership/inventory/">العربية</a>
+
+        
+        <button type="button" class="btn btn-primary btn-sm header-cta-desktop" data-open-modal="sellModal">
+          Record Sale
+        </button>
+        
+
+        <button type="button" class="icon-btn mobile-menu-btn" data-open-modal="navDrawer" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    
+  <section class="page-head">
+    <div class="container page-head-row">
+      <div>
+        <h1>Current showroom inventory</h1>
+        <p class="section-sub">Every listed vehicle is inspected and ready for showroom viewing and direct handover.</p>
+      </div>
+      <button type="button" class="btn btn-primary" data-open-modal="carModal">Add Vehicle</button>
+    </div>
+  </section>
+
+  <section class="finder-band">
+    <div class="container">
+      <form class="finder-form" method="get" action="/Car_Dealership/en/inventory/">
+        <div class="field">
+          <label for="i_brand">Brand</label>
+          <select id="i_brand" name="brand_id" class="select">
+            <option value="">All brands</option>
+            
+            <option value="1" >Toyota</option>
+            
+            <option value="2" >Hyundai</option>
+            
+            <option value="3" >Nissan</option>
+            
+            <option value="4" >Lexus</option>
+            
+            <option value="5" >Ford</option>
+            
+            <option value="6" >GMC</option>
+            
+            <option value="7" >Honda</option>
+            
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="i_status">Availability</label>
+          <select id="i_status" name="status" class="select">
+            <option value="">All vehicles</option>
+            <option value="Available" >Available</option>
+            <option value="Sold" >Sold</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="i_q">Model or year</label>
+          <input id="i_q" name="q" type="search" class="input" value="" placeholder="Camry, Patrol, 2025">
+        </div>
+
+        <div class="field">
+          <label for="i_max">Max price (SAR)</label>
+          <select id="i_max" name="max_price" class="select num">
+            <option value="">Any budget</option>
+            <option value="120000" >120,000 SAR</option>
+            <option value="250000" >250,000 SAR</option>
+            <option value="370000" >370,000 SAR</option>
+          </select>
+        </div>
+
+        <div class="finder-actions">
+          <button type="submit" class="btn btn-ink">Filter Stock</button>
+          
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section section-tight">
+    <div class="container">
+      
+      <div class="car-grid">
+        
+        <article class="car-card ">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/honda-accord.jpg" alt="2023 Honda Accord" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem brand-logo-mono" src="/Car_Dealership/static/img/brands/honda.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>Honda Accord <span class="car-year num">2023</span></bdi></h2>
+              </div>
+              <span class="car-status status-available">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Available</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>Sedan</span>
+              <span>·</span>
+              <span><bdi>1.5L Turbo · 192 hp</bdi></span>
+              <span>·</span>
+              <span><bdi>Platinum White</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">132,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-modal="sellModal"
+                  data-car-id="11"
+                  data-car-price="132000.0"
+                >
+                  Sell Vehicle
+                </button>
+                <form method="post" action="/actions/cars/11/delete">
+                  <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+                  <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+                </form>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+        <article class="car-card ">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/toyota-landcruiser.jpg" alt="2025 Toyota Land Cruiser" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem brand-logo-mono" src="/Car_Dealership/static/img/brands/toyota.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>Toyota Land Cruiser <span class="car-year num">2025</span></bdi></h2>
+              </div>
+              <span class="car-status status-available">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Available</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>SUV</span>
+              <span>·</span>
+              <span><bdi>3.5L Twin-Turbo V6</bdi></span>
+              <span>·</span>
+              <span><bdi>Precious White</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">345,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-modal="sellModal"
+                  data-car-id="4"
+                  data-car-price="345000.0"
+                >
+                  Sell Vehicle
+                </button>
+                <form method="post" action="/actions/cars/4/delete">
+                  <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+                  <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+                </form>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+        <article class="car-card ">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/lexus-es350.jpg" alt="2025 Lexus ES 350" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem brand-logo-mono" src="/Car_Dealership/static/img/brands/lexus.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>Lexus ES 350 <span class="car-year num">2025</span></bdi></h2>
+              </div>
+              <span class="car-status status-available">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Available</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>Luxury</span>
+              <span>·</span>
+              <span><bdi>3.5L V6 · 302 hp</bdi></span>
+              <span>·</span>
+              <span><bdi>Sonic Titanium</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">224,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-modal="sellModal"
+                  data-car-id="5"
+                  data-car-price="224000.0"
+                >
+                  Sell Vehicle
+                </button>
+                <form method="post" action="/actions/cars/5/delete">
+                  <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+                  <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+                </form>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+        <article class="car-card ">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/gmc-yukon.jpg" alt="2025 GMC Yukon Denali" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem " src="/Car_Dealership/static/img/brands/gmc.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>GMC Yukon Denali <span class="car-year num">2025</span></bdi></h2>
+              </div>
+              <span class="car-status status-available">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Available</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>SUV</span>
+              <span>·</span>
+              <span><bdi>6.2L V8 · 420 hp</bdi></span>
+              <span>·</span>
+              <span><bdi>Onyx Black</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">368,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-modal="sellModal"
+                  data-car-id="7"
+                  data-car-price="368000.0"
+                >
+                  Sell Vehicle
+                </button>
+                <form method="post" action="/actions/cars/7/delete">
+                  <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+                  <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+                </form>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+        <article class="car-card ">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/lexus-lx600.jpg" alt="2025 Lexus LX 600" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem brand-logo-mono" src="/Car_Dealership/static/img/brands/lexus.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>Lexus LX 600 <span class="car-year num">2025</span></bdi></h2>
+              </div>
+              <span class="car-status status-available">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Available</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>Luxury</span>
+              <span>·</span>
+              <span><bdi>3.5L Twin-Turbo V6</bdi></span>
+              <span>·</span>
+              <span><bdi>Manganese Luster</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">515,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-modal="sellModal"
+                  data-car-id="10"
+                  data-car-price="515000.0"
+                >
+                  Sell Vehicle
+                </button>
+                <form method="post" action="/actions/cars/10/delete">
+                  <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+                  <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+                </form>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+        <article class="car-card ">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/toyota-camry.jpg" alt="2024 Toyota Camry" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem brand-logo-mono" src="/Car_Dealership/static/img/brands/toyota.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>Toyota Camry <span class="car-year num">2024</span></bdi></h2>
+              </div>
+              <span class="car-status status-available">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Available</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>Sedan</span>
+              <span>·</span>
+              <span><bdi>2.5L Hybrid · 225 hp</bdi></span>
+              <span>·</span>
+              <span><bdi>Celestial Silver</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">98,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-modal="sellModal"
+                  data-car-id="1"
+                  data-car-price="98000.0"
+                >
+                  Sell Vehicle
+                </button>
+                <form method="post" action="/actions/cars/1/delete">
+                  <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+                  <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+                </form>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+        <article class="car-card ">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/nissan-patrol.jpg" alt="2024 Nissan Patrol" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem brand-logo-mono" src="/Car_Dealership/static/img/brands/nissan.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>Nissan Patrol <span class="car-year num">2024</span></bdi></h2>
+              </div>
+              <span class="car-status status-available">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Available</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>SUV</span>
+              <span>·</span>
+              <span><bdi>5.6L V8 · 400 hp</bdi></span>
+              <span>·</span>
+              <span><bdi>Pearl White</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">320,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-modal="sellModal"
+                  data-car-id="3"
+                  data-car-price="320000.0"
+                >
+                  Sell Vehicle
+                </button>
+                <form method="post" action="/actions/cars/3/delete">
+                  <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+                  <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+                </form>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+        <article class="car-card ">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/ford-bronco.jpg" alt="2024 Ford Bronco" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem brand-logo-mono" src="/Car_Dealership/static/img/brands/ford.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>Ford Bronco <span class="car-year num">2024</span></bdi></h2>
+              </div>
+              <span class="car-status status-available">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Available</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>Off-Road</span>
+              <span>·</span>
+              <span><bdi>2.7L EcoBoost V6</bdi></span>
+              <span>·</span>
+              <span><bdi>Cactus Gray</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">238,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-open-modal="sellModal"
+                  data-car-id="6"
+                  data-car-price="238000.0"
+                >
+                  Sell Vehicle
+                </button>
+                <form method="post" action="/actions/cars/6/delete">
+                  <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+                  <button type="submit" class="btn btn-ghost btn-sm">Remove</button>
+                </form>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+        <article class="car-card is-sold">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/hyundai-palisade.jpg" alt="2024 Hyundai Palisade" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem brand-logo-mono" src="/Car_Dealership/static/img/brands/hyundai.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>Hyundai Palisade <span class="car-year num">2024</span></bdi></h2>
+              </div>
+              <span class="car-status status-sold">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Sold</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>SUV</span>
+              <span>·</span>
+              <span><bdi>3.8L V6 · 291 hp</bdi></span>
+              <span>·</span>
+              <span><bdi>Abyss Black</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">179,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <a class="btn btn-secondary btn-sm" href="/Car_Dealership/en/sales/">Sales &amp; Payments</a>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+        <article class="car-card is-sold">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/nissan-altima.jpg" alt="2024 Nissan Altima" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem brand-logo-mono" src="/Car_Dealership/static/img/brands/nissan.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>Nissan Altima <span class="car-year num">2024</span></bdi></h2>
+              </div>
+              <span class="car-status status-sold">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Sold</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>Sedan</span>
+              <span>·</span>
+              <span><bdi>2.5L DOHC · 188 hp</bdi></span>
+              <span>·</span>
+              <span><bdi>Gun Metallic</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">109,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <a class="btn btn-secondary btn-sm" href="/Car_Dealership/en/sales/">Sales &amp; Payments</a>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+        <article class="car-card is-sold">
+          <div class="car-photo">
+            <img src="/Car_Dealership/static/img/cars/hyundai-sonata.jpg" alt="2023 Hyundai Sonata" width="960" height="600" loading="lazy" decoding="async">
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-title-wrap">
+                
+                <img class="car-brand-emblem brand-logo-mono" src="/Car_Dealership/static/img/brands/hyundai.svg" alt="" width="20" height="18" loading="lazy">
+                
+                <h2 class="car-title"><bdi>Hyundai Sonata <span class="car-year num">2023</span></bdi></h2>
+              </div>
+              <span class="car-status status-sold">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Sold</span>
+              </span>
+            </div>
+
+            <div class="car-specs">
+              <span>Sedan</span>
+              <span>·</span>
+              <span><bdi>2.5L GDI · 191 hp</bdi></span>
+              <span>·</span>
+              <span><bdi>Hampton Gray</bdi></span>
+            </div>
+
+            <hr class="car-divider">
+
+            <div class="car-footer">
+              <div class="car-price">
+                <span class="price-val">85,000</span>
+                <span class="price-cur">SAR</span>
+              </div>
+              <div class="car-actions">
+                
+                <a class="btn btn-secondary btn-sm" href="/Car_Dealership/en/sales/">Sales &amp; Payments</a>
+                
+              </div>
+            </div>
+          </div>
+        </article>
+        
+      </div>
+      
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Al-Shaqra Motors</strong>
+      </div>
+      <div class="footer-meta">
+        <span>Shaqra, Saudi Arabia</span>
+        <span>Sat – Thu · 9:00 AM – 9:00 PM</span>
+      </div>
+    </div>
+  </footer>
+
+  
+    
+  
+
+  <!-- Mobile Navigation Drawer -->
+  <dialog id="navDrawer" class="modal nav-drawer" closedby="any" aria-label="Navigation">
+    <div class="modal-head">
+      <h2>Al-Shaqra Motors</h2>
+      <button type="button" class="icon-btn" data-close-modal aria-label="Cancel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <nav class="drawer-links">
+      <a class="" href="/Car_Dealership/en/">Showroom</a>
+      <a class="is-active" href="/Car_Dealership/en/inventory/">Inventory</a>
+      <a class="" href="/Car_Dealership/en/sales/">Sales &amp; Payments</a>
+      <a class="" href="/Car_Dealership/en/people/">Customers &amp; Team</a>
+    </nav>
+    
+    <div class="modal-body">
+      <button type="button" class="btn btn-primary" data-close-modal data-open-modal="sellModal">Record Sale</button>
+    </div>
+    
+  </dialog>
+
+  <!-- Record Sale Modal -->
+  
+  <dialog id="sellModal" class="modal" closedby="any" aria-labelledby="sellModalTitle">
+    <form method="post" action="/actions/sell">
+      <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+      <div class="modal-head">
+        <div>
+          <h2 id="sellModalTitle">Record vehicle sale</h2>
+          <p>Select the customer, sales advisor, and initial payment to finalize the contract.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Cancel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="sell_car_id">Available vehicle</label>
+          <select id="sell_car_id" name="car_id" class="select" required>
+            
+            <option value="11" data-price="132000.0">
+              Honda Accord (2023) — 132,000 SAR
+            </option>
+            
+            <option value="4" data-price="345000.0">
+              Toyota Land Cruiser (2025) — 345,000 SAR
+            </option>
+            
+            <option value="5" data-price="224000.0">
+              Lexus ES 350 (2025) — 224,000 SAR
+            </option>
+            
+            <option value="7" data-price="368000.0">
+              GMC Yukon Denali (2025) — 368,000 SAR
+            </option>
+            
+            <option value="10" data-price="515000.0">
+              Lexus LX 600 (2025) — 515,000 SAR
+            </option>
+            
+            <option value="1" data-price="98000.0">
+              Toyota Camry (2024) — 98,000 SAR
+            </option>
+            
+            <option value="3" data-price="320000.0">
+              Nissan Patrol (2024) — 320,000 SAR
+            </option>
+            
+            <option value="6" data-price="238000.0">
+              Ford Bronco (2024) — 238,000 SAR
+            </option>
+            
+          </select>
+        </div>
+        <div class="modal-grid-2">
+          <div class="field">
+            <label for="sell_customer_id">Customer</label>
+            <select id="sell_customer_id" name="customer_id" class="select" required>
+              
+              <option value="1">Abdullah Alharbi (<bdi>0501111111</bdi>)</option>
+              
+              <option value="2">Khalid Alqahtani (<bdi>0502222222</bdi>)</option>
+              
+              <option value="3">Nasser Alotaibi (<bdi>0553482190</bdi>)</option>
+              
+              <option value="4">Turki Aldossary (<bdi>0548291034</bdi>)</option>
+              
+              <option value="5">Maha Alshehri (<bdi>0561928475</bdi>)</option>
+              
+              <option value="6">Saud Almutairi (<bdi>0537741209</bdi>)</option>
+              
+            </select>
+          </div>
+          <div class="field">
+            <label for="sell_emp_id">Sales advisor</label>
+            <select id="sell_emp_id" name="emp_id" class="select" required>
+              
+              <option value="2">Faisal Alsubaie · Manager</option>
+              
+              <option value="1">Ahmed Almutairi · Salesperson</option>
+              
+              <option value="3">Fares Alzahrani · Salesperson</option>
+              
+              <option value="4">Mohammed Alyousef · Salesperson</option>
+              
+            </select>
+          </div>
+        </div>
+        <div class="modal-grid-2">
+          <div class="field">
+            <label for="sell_amount">Initial payment (SAR)</label>
+            <input id="sell_amount" name="amount" type="number" min="1000" step="500" class="input input-ltr num" value="132000" required>
+          </div>
+          <div class="field">
+            <label for="sell_method">Payment method</label>
+            <select id="sell_method" name="method" class="select" required>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Financing">Financing</option>
+              <option value="Card">Card</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Confirm Sale</button>
+      </div>
+    </form>
+  </dialog>
+  
+
+  
+  <dialog id="carModal" class="modal" closedby="any" aria-labelledby="carModalTitle">
+    <form method="post" action="/actions/cars/add" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="057bbda3758465c2790314565cda3a9b24b6e5ee0809814b">
+      <div class="modal-head">
+        <h2 id="carModalTitle">Add vehicle to inventory</h2>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Cancel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="car_photo">Vehicle photo</label>
+          <div class="upload-zone" data-upload-zone>
+            <input id="car_photo" name="image_file" type="file" accept="image/jpeg,image/png,image/webp" class="upload-input" data-upload-input>
+            <div class="upload-placeholder" data-upload-placeholder>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <circle cx="9" cy="10" r="1.5"></circle>
+                <path d="m21 15-5-5L5 19"></path>
+              </svg>
+              <span class="upload-title">Choose or drop a vehicle photo</span>
+              <span class="upload-sub">JPG, PNG, or WebP · automatically fitted to 16:10</span>
+            </div>
+            <div class="upload-preview" data-upload-preview hidden>
+              <img src="" alt="" data-upload-img>
+              <button type="button" class="btn btn-secondary btn-sm upload-clear" data-upload-clear>Remove photo</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-grid-2">
+          <div class="field">
+            <label for="car_brand">Brand</label>
+            <select id="car_brand" name="brand_id" class="select" required>
+              
+              <option value="1">Toyota</option>
+              
+              <option value="2">Hyundai</option>
+              
+              <option value="3">Nissan</option>
+              
+              <option value="4">Lexus</option>
+              
+              <option value="5">Ford</option>
+              
+              <option value="6">GMC</option>
+              
+              <option value="7">Honda</option>
+              
+            </select>
+          </div>
+          <div class="field">
+            <label for="car_model">Model</label>
+            <input id="car_model" name="model" type="text" class="input" placeholder="Prado" required>
+          </div>
+        </div>
+        <div class="modal-grid-2">
+          <div class="field">
+            <label for="car_year">Model year</label>
+            <input id="car_year" name="year" type="number" min="1990" max="2030" value="2025" class="input input-ltr num" required>
+          </div>
+          <div class="field">
+            <label for="car_price">List price (SAR)</label>
+            <input id="car_price" name="price" type="number" min="10000" step="1000" value="185000" class="input input-ltr num" required>
+          </div>
+        </div>
+        <div class="modal-grid-2">
+          <div class="field">
+            <label for="car_body">Body style</label>
+            <select id="car_body" name="body_type" class="select">
+              <option value="Sedan">Sedan</option>
+              <option value="SUV">SUV</option>
+              <option value="Luxury">Luxury</option>
+              <option value="Off-Road">Off-Road</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="car_color">Exterior color</label>
+            <input id="car_color" name="exterior_color" type="text" class="input" value="Pearl White">
+          </div>
+        </div>
+        <div class="field">
+          <label for="car_engine">Engine</label>
+          <input id="car_engine" name="engine_spec" type="text" class="input" value="2.4L Turbo · 278 hp">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Vehicle</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <script src="/Car_Dealership/static/js/app.js?v=3" defer></script>
+<script>window.__DEALERSHIP_BASE__="/Car_Dealership";window.__DEALERSHIP_SEED__={"brands": [{"brand_id": 1, "name": "Toyota"}, {"brand_id": 2, "name": "Hyundai"}, {"brand_id": 3, "name": "Nissan"}, {"brand_id": 4, "name": "Lexus"}, {"brand_id": 5, "name": "Ford"}, {"brand_id": 6, "name": "GMC"}, {"brand_id": 7, "name": "Honda"}], "cars": [{"car_id": 11, "brand_id": 7, "model": "Accord", "year": 2023, "price": 132000.0, "status": "Available", "image_file": "honda-accord.jpg", "body_type": "Sedan", "exterior_color": "Platinum White", "engine_spec": "1.5L Turbo · 192 hp", "mileage_km": 0}, {"car_id": 4, "brand_id": 1, "model": "Land Cruiser", "year": 2025, "price": 345000.0, "status": "Available", "image_file": "toyota-landcruiser.jpg", "body_type": "SUV", "exterior_color": "Precious White", "engine_spec": "3.5L Twin-Turbo V6", "mileage_km": 0}, {"car_id": 5, "brand_id": 4, "model": "ES 350", "year": 2025, "price": 224000.0, "status": "Available", "image_file": "lexus-es350.jpg", "body_type": "Luxury", "exterior_color": "Sonic Titanium", "engine_spec": "3.5L V6 · 302 hp", "mileage_km": 0}, {"car_id": 7, "brand_id": 6, "model": "Yukon Denali", "year": 2025, "price": 368000.0, "status": "Available", "image_file": "gmc-yukon.jpg", "body_type": "SUV", "exterior_color": "Onyx Black", "engine_spec": "6.2L V8 · 420 hp", "mileage_km": 0}, {"car_id": 10, "brand_id": 4, "model": "LX 600", "year": 2025, "price": 515000.0, "status": "Available", "image_file": "lexus-lx600.jpg", "body_type": "Luxury", "exterior_color": "Manganese Luster", "engine_spec": "3.5L Twin-Turbo V6", "mileage_km": 0}, {"car_id": 1, "brand_id": 1, "model": "Camry", "year": 2024, "price": 98000.0, "status": "Available", "image_file": "toyota-camry.jpg", "body_type": "Sedan", "exterior_color": "Celestial Silver", "engine_spec": "2.5L Hybrid · 225 hp", "mileage_km": 0}, {"car_id": 3, "brand_id": 3, "model": "Patrol", "year": 2024, "price": 320000.0, "status": "Available", "image_file": "nissan-patrol.jpg", "body_type": "SUV", "exterior_color": "Pearl White", "engine_spec": "5.6L V8 · 400 hp", "mileage_km": 0}, {"car_id": 6, "brand_id": 5, "model": "Bronco", "year": 2024, "price": 238000.0, "status": "Available", "image_file": "ford-bronco.jpg", "body_type": "Off-Road", "exterior_color": "Cactus Gray", "engine_spec": "2.7L EcoBoost V6", "mileage_km": 1850}, {"car_id": 8, "brand_id": 2, "model": "Palisade", "year": 2024, "price": 179000.0, "status": "Sold", "image_file": "hyundai-palisade.jpg", "body_type": "SUV", "exterior_color": "Abyss Black", "engine_spec": "3.8L V6 · 291 hp", "mileage_km": 2100}, {"car_id": 9, "brand_id": 3, "model": "Altima", "year": 2024, "price": 109000.0, "status": "Sold", "image_file": "nissan-altima.jpg", "body_type": "Sedan", "exterior_color": "Gun Metallic", "engine_spec": "2.5L DOHC · 188 hp", "mileage_km": 0}, {"car_id": 2, "brand_id": 2, "model": "Sonata", "year": 2023, "price": 85000.0, "status": "Sold", "image_file": "hyundai-sonata.jpg", "body_type": "Sedan", "exterior_color": "Hampton Gray", "engine_spec": "2.5L GDI · 191 hp", "mileage_km": 4200}], "customers": [{"customer_id": 1, "name": "Abdullah Alharbi", "phone": "0501111111", "email": "abdullah@example.com"}, {"customer_id": 2, "name": "Khalid Alqahtani", "phone": "0502222222", "email": "khalid@example.com"}, {"customer_id": 3, "name": "Nasser Alotaibi", "phone": "0553482190", "email": "nasser.otaibi@example.com"}, {"customer_id": 4, "name": "Turki Aldossary", "phone": "0548291034", "email": "turki.dossary@example.com"}, {"customer_id": 5, "name": "Maha Alshehri", "phone": "0561928475", "email": "maha.shehri@example.com"}, {"customer_id": 6, "name": "Saud Almutairi", "phone": "0537741209", "email": "saud.m@example.com"}], "employees": [{"emp_id": 2, "name": "Faisal Alsubaie", "role": "Manager", "salary": 12000.0}, {"emp_id": 1, "name": "Ahmed Almutairi", "role": "Salesperson", "salary": 7000.0}, {"emp_id": 3, "name": "Fares Alzahrani", "role": "Salesperson", "salary": 7800.0}, {"emp_id": 4, "name": "Mohammed Alyousef", "role": "Salesperson", "salary": 7500.0}], "sales": [{"sale_id": 3, "car_id": 9, "customer_id": 5, "emp_id": 4, "sale_date": "2026-12-12", "total": 109000.0}, {"sale_id": 2, "car_id": 8, "customer_id": 3, "emp_id": 3, "sale_date": "2026-12-12", "total": 179000.0}, {"sale_id": 1, "car_id": 2, "customer_id": 1, "emp_id": 1, "sale_date": "2026-12-12", "total": 85000.0}], "payments": [{"payment_id": 4, "sale_id": 2, "amount": 40000.0, "pay_date": "2026-12-12", "method": "Card"}, {"payment_id": 3, "sale_id": 3, "amount": 109000.0, "pay_date": "2026-12-12", "method": "Financing"}, {"payment_id": 2, "sale_id": 2, "amount": 100000.0, "pay_date": "2026-12-12", "method": "Bank Transfer"}, {"payment_id": 1, "sale_id": 1, "amount": 85000.0, "pay_date": "2026-12-12", "method": "Cash"}]};</script>
+<script src="/Car_Dealership/static/js/car-demo-engine.js" defer></script>
+</body>
+</html>
