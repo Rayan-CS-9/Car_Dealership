@@ -156,7 +156,7 @@
         const amtInput = dialog.querySelector('input[name="amount"]');
         const saleLabel = dialog.querySelector("[data-payment-sale-label]");
         if (saleInput) saleInput.value = saleId;
-        if (amtInput && saleBalance) amtInput.value = Math.max(1000, Math.round(Number(saleBalance)));
+        if (amtInput && saleBalance) { amtInput.min = "1"; amtInput.step = "1"; amtInput.value = Math.round(Number(saleBalance)); }
         if (saleLabel) saleLabel.textContent = `#${saleId}`;
       }
 
@@ -167,7 +167,7 @@
         if (label) label.textContent = trigger.getAttribute("data-sale-summary") || `#${saleId}`;
       }
 
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
     });
   });
 

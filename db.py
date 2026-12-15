@@ -613,6 +613,15 @@ class DealershipDB:
             raise ValueError("Unsupported payment method.")
 
         with self.connection() as conn:
+            # App-level guard (the stored procedure itself does not check
+            # status): only an Available vehicle can be sold, exactly once.
+            car = self._fetchone(conn, "SELECT status, price FROM Car WHERE car_id = %s", (car_id,))
+            if not car:
+                raise ValueError("Vehicle not found.")
+            if car["status"] != "Available":
+                raise ValueError("Vehicle is already sold." if car["status"] == "Sold" else "Vehicle is not available for sale.")
+            if amount > float(car["price"]):
+                raise ValueError("Payment amount cannot exceed the vehicle price.")
             if self.engine == "mysql":
                 cur = conn.cursor()
                 try:
@@ -629,8 +638,8 @@ class DealershipDB:
                     car = self._fetchone(conn, "SELECT status, price FROM Car WHERE car_id = %s", (car_id,))
                     if not car:
                         raise ValueError("Vehicle not found.")
-                    if car["status"] == "Sold":
-                        raise ValueError("Vehicle is already sold.")
+                    if car["status"] != "Available":
+                        raise ValueError("Vehicle is already sold." if car["status"] == "Sold" else "Vehicle is not available for sale.")
                     today = date.today().isoformat()
                     cur = conn.execute(
                         "INSERT INTO Sale (car_id, customer_id, emp_id, sale_date, total) VALUES (?, ?, ?, ?, ?)",
@@ -668,8 +677,15 @@ class DealershipDB:
             raise ValueError("Payment amount must be positive.")
         if method not in ("Cash", "Bank Transfer", "Financing", "Card"):
             raise ValueError("Unsupported payment method.")
-        today = date.today().isoformat()
         with self.connection() as conn:
+            sale = self._fetchone(conn, "SELECT total FROM Sale WHERE sale_id = %s", (sale_id,))
+            if not sale:
+                raise ValueError("Sale record not found.")
+            paid_row = self._fetchone(conn, "SELECT COALESCE(SUM(amount), 0) AS paid FROM Payment WHERE sale_id = %s", (sale_id,))
+            balance_due = float(sale["total"]) - float((paid_row or {}).get("paid") or 0)
+            if amount > balance_due:
+                raise ValueError("Payment amount cannot exceed the remaining balance.")
+            today = date.today().isoformat()
             sql = self._ph("INSERT INTO Payment (sale_id, amount, pay_date, method) VALUES (%s, %s, %s, %s)")
             if self.engine == "mysql":
                 cur = conn.cursor()
