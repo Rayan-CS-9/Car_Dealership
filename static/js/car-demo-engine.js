@@ -28,14 +28,22 @@
   if (!SEED) return;
 
   function loadState() {
+    const seedCopy = () => JSON.parse(JSON.stringify(SEED));
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.cars) && Array.isArray(parsed.brands)) return parsed;
+        if (parsed && Array.isArray(parsed.cars) && Array.isArray(parsed.brands)) {
+          // Heal older/partial stored states so render + submit handlers never crash.
+          const fallback = seedCopy();
+          ["brands", "cars", "customers", "employees", "sales", "payments"].forEach((k) => {
+            if (!Array.isArray(parsed[k])) parsed[k] = fallback[k];
+          });
+          return parsed;
+        }
       }
     } catch {}
-    const copy = JSON.parse(JSON.stringify(SEED));
+    const copy = seedCopy();
     saveState(copy);
     return copy;
   }
@@ -163,7 +171,7 @@
           const ai = dlg.querySelector('input[name="amount"]');
           const lb = dlg.querySelector("[data-payment-sale-label]");
           if (si) si.value = sid;
-          if (ai && bal) ai.value = Math.max(1000, Math.round(Number(bal)));
+          if (ai && bal) { ai.min = "1"; ai.step = "1"; ai.value = Math.round(Number(bal)); }
           if (lb) lb.textContent = `#${sid}`;
         }
         if (id === "voidModal") {
@@ -173,7 +181,7 @@
           if (form) form.dataset.voidSaleId = sid;
           if (lb) lb.textContent = btn.getAttribute("data-sale-summary") || `#${sid}`;
         }
-        dlg.showModal();
+        if (!dlg.open) dlg.showModal();
       });
     });
   }
@@ -404,21 +412,39 @@
   document.addEventListener("submit", (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return;
-    if ((form.method || "get").toLowerCase() !== "post") return;
+    // NOTE: a control named "method" shadows form.method (it returns the
+    // <select>, not the string) — reading form.method.toLowerCase() threw
+    // before preventDefault() and let the native POST escape (405 on Pages).
+    if ((form.getAttribute("method") || "get").toLowerCase() !== "post") return;
     event.preventDefault();
+    const data = new FormData(form);
+    const PAYMENT_METHODS = ["Cash", "Bank Transfer", "Financing", "Card"];
+    const fieldText = (name) => String(data.get(name) ?? "").trim();
 
     const modal = form.closest("dialog");
     const today = new Date().toISOString().slice(0, 10);
 
     if (modal?.id === "sellModal") {
-      const carId = Number(form.car_id.value);
-      const custId = Number(form.customer_id.value);
-      const empId = Number(form.emp_id.value);
-      const amount = Number(form.amount.value);
-      const method = form.method.value;
+      const carId = Number(data.get("car_id"));
+      const custId = Number(data.get("customer_id"));
+      const empId = Number(data.get("emp_id"));
+      const amount = Number(data.get("amount"));
+      const method = fieldText("method") || "Cash";
       const car = state.cars.find((c) => c.car_id === carId);
-      if (!car || car.status === "Sold") {
-        showToast(LANG === "ar" ? "السيارة غير متاحة للبيع." : "Vehicle is not available.", true);
+      if (!car || car.status !== "Available") {
+        showToast(LANG === "ar" ? "السيارة غير متاحة للبيع أو تم بيعها مسبقاً." : "Vehicle is not available or already sold.", true);
+        return;
+      }
+      if (!state.customers.some((cu) => cu.customer_id === custId) || !state.employees.some((e) => e.emp_id === empId)) {
+        showToast(LANG === "ar" ? "بيانات العميل أو مستشار المبيعات غير صالحة." : "Invalid customer or salesperson.", true);
+        return;
+      }
+      if (!Number.isFinite(amount) || amount <= 0 || amount > Number(car.price)) {
+        showToast(LANG === "ar" ? "مبلغ الدفعة الأولى يجب أن يكون أكبر من صفر وألا يتجاوز سعر السيارة." : "Down payment must be greater than zero and not exceed the vehicle price.", true);
+        return;
+      }
+      if (!PAYMENT_METHODS.includes(method)) {
+        showToast(LANG === "ar" ? "طريقة الدفع غير مدعومة." : "Unsupported payment method.", true);
         return;
       }
       const nextSaleId = (state.sales.reduce((m, s) => Math.max(m, s.sale_id), 0) || 0) + 1;
@@ -434,9 +460,24 @@
     }
 
     if (modal?.id === "paymentModal") {
-      const saleId = Number(form.sale_id.value);
-      const amount = Number(form.amount.value);
-      const method = form.method.value;
+      const saleId = Number(data.get("sale_id"));
+      const amount = Number(data.get("amount"));
+      const method = fieldText("method") || "Cash";
+      const sale = state.sales.find((s) => s.sale_id === saleId);
+      if (!sale) {
+        showToast(LANG === "ar" ? "سجل البيع غير موجود." : "Sale record not found.", true);
+        return;
+      }
+      if (!PAYMENT_METHODS.includes(method)) {
+        showToast(LANG === "ar" ? "طريقة الدفع غير مدعومة." : "Unsupported payment method.", true);
+        return;
+      }
+      const paidSoFar = state.payments.filter((p) => p.sale_id === saleId).reduce((acc, p) => acc + Number(p.amount), 0);
+      const balanceDue = Math.max(0, Number(sale.total) - paidSoFar);
+      if (!Number.isFinite(amount) || amount <= 0 || amount > balanceDue) {
+        showToast(LANG === "ar" ? `المبلغ يجب أن يكون أكبر من صفر وألا يتجاوز المتبقي (${fmt.format(balanceDue)} ${cur}).` : `Amount must be greater than zero and not exceed the remaining balance (${fmt.format(balanceDue)} ${cur}).`, true);
+        return;
+      }
       const nextPayId = (state.payments.reduce((m, p) => Math.max(m, p.payment_id), 0) || 0) + 1;
       state.payments.push({ payment_id: nextPayId, sale_id: saleId, amount, pay_date: today, method });
       saveState(state);
@@ -447,15 +488,21 @@
     }
 
     if (modal?.id === "voidModal") {
-      const saleId = Number(form.dataset.voidSaleId);
-      const sale = state.sales.find((s) => s.sale_id === saleId);
-      if (sale) {
-        const car = state.cars.find((c) => c.car_id === sale.car_id);
-        if (car) car.status = "Available";
-        state.sales = state.sales.filter((s) => s.sale_id !== saleId);
-        state.payments = state.payments.filter((p) => p.sale_id !== saleId);
-        saveState(state);
+      let saleId = Number(form.dataset.voidSaleId);
+      if (!saleId) {
+        const m = (form.getAttribute("action") || "").match(/\/sales\/(\d+)\/void/);
+        if (m) saleId = Number(m[1]);
       }
+      const sale = state.sales.find((s) => s.sale_id === saleId);
+      if (!sale) {
+        showToast(LANG === "ar" ? "سجل البيع غير موجود أو تم إلغاؤه مسبقاً." : "Sale record not found or already cancelled.", true);
+        return;
+      }
+      const car = state.cars.find((c) => c.car_id === sale.car_id);
+      if (car) car.status = "Available";
+      state.sales = state.sales.filter((s) => s.sale_id !== saleId);
+      state.payments = state.payments.filter((p) => p.sale_id !== saleId);
+      saveState(state);
       modal.close();
       showToast(LANG === "ar" ? "تم إلغاء العقد وإعادة السيارة إلى السيارات المتاحة." : "Sale cancelled and vehicle returned to available stock.");
       renderPage();
@@ -463,13 +510,17 @@
     }
 
     if (modal?.id === "carModal") {
-      const brandId = Number(form.brand_id.value);
-      const model = form.model.value.trim();
-      const year = Number(form.year.value);
-      const price = Number(form.price.value);
-      const bodyType = form.body_type.value || "Sedan";
-      const color = form.exterior_color.value.trim() || "Pearl White";
-      const engine = form.engine_spec.value.trim() || "2.5L 4-Cylinder";
+      const brandId = Number(data.get("brand_id"));
+      const model = fieldText("model");
+      const year = Number(data.get("year"));
+      const price = Number(data.get("price"));
+      const bodyType = fieldText("body_type") || "Sedan";
+      const color = fieldText("exterior_color") || "Pearl White";
+      const engine = fieldText("engine_spec") || "2.5L 4-Cylinder";
+      if (!state.brands.some((b) => b.brand_id === brandId) || !model || !Number.isInteger(year) || year < 1990 || year > 2030 || !Number.isFinite(price) || price <= 0) {
+        showToast(LANG === "ar" ? "تحقق من بيانات السيارة: الشركة والموديل والسنة (1990–2030) والسعر مطلوبة وصحيحة." : "Check vehicle data: brand, model, year (1990–2030) and price are required.", true);
+        return;
+      }
       const fileInput = form.querySelector('input[name="image_file"]');
       const file = fileInput?.files?.[0];
 
@@ -501,9 +552,15 @@
 
     if (modal?.id === "customerModal") {
       const nextId = (state.customers.reduce((m, c) => Math.max(m, c.customer_id), 0) || 0) + 1;
+      const custName = fieldText("name");
+      const custPhone = fieldText("phone");
+      if (!custName || !custPhone) {
+        showToast(LANG === "ar" ? "اسم العميل ورقم الجوال مطلوبان." : "Customer name and mobile number are required.", true);
+        return;
+      }
       state.customers.push({
-        customer_id: nextId, name: form.name.value.trim(),
-        phone: form.phone.value.trim(), email: form.email.value.trim(),
+        customer_id: nextId, name: custName,
+        phone: custPhone, email: fieldText("email") || null,
       });
       saveState(state);
       form.reset();
@@ -515,16 +572,46 @@
 
     if (modal?.id === "employeeModal") {
       const nextId = (state.employees.reduce((m, e) => Math.max(m, e.emp_id), 0) || 0) + 1;
+      const empName = fieldText("name");
+      const empRole = fieldText("role");
+      const empSalary = Number(data.get("salary"));
+      if (!empName || !["Salesperson", "Manager"].includes(empRole) || !Number.isFinite(empSalary) || empSalary < 0) {
+        showToast(LANG === "ar" ? "تحقق من بيانات الموظف: الاسم والدور والراتب مطلوبة وصحيحة." : "Check employee data: valid name, role and salary are required.", true);
+        return;
+      }
       state.employees.push({
-        emp_id: nextId, name: form.name.value.trim(),
-        role: form.role.value, salary: Number(form.salary.value),
+        emp_id: nextId, name: empName,
+        role: empRole, salary: empSalary,
       });
       saveState(state);
       form.reset();
       modal.close();
       showToast(LANG === "ar" ? "تمت إضافة الموظف إلى فريق المعرض." : "Employee added to team roster.");
       renderPage();
+      return;
     }
+
+    // Inline delete-car forms (pre-render HTML) + safety net: never let an
+    // unhandled native POST escape to GitHub Pages (405).
+    const deleteMatch = (form.getAttribute("action") || "").match(/\/cars\/(\d+)\/delete/);
+    if (deleteMatch) {
+      const cid = Number(deleteMatch[1]);
+      const carToDelete = state.cars.find((c) => c.car_id === cid);
+      if (!carToDelete) {
+        showToast(LANG === "ar" ? "السيارة غير موجودة." : "Vehicle not found.", true);
+        return;
+      }
+      if (carToDelete.status === "Sold") {
+        showToast(LANG === "ar" ? "لا يمكن حذف سيارة مباعة." : "Only unsold vehicles can be removed.", true);
+        return;
+      }
+      state.cars = state.cars.filter((c) => c.car_id !== cid);
+      saveState(state);
+      showToast(LANG === "ar" ? "تم حذف السيارة من المخزون." : "Vehicle removed from inventory.");
+      renderPage();
+      return;
+    }
+    showToast(LANG === "ar" ? "هذا الإجراء غير متاح في النسخة الثابتة التجريبية (بدون خادم)." : "This action is unavailable in the static demo (no server).", true);
   });
 
   renderPage();
